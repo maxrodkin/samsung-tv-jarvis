@@ -1,0 +1,7 @@
+
+*{box-sizing:border-box}body{margin:0;background:#08181e;color:#dbfff4;font:18px system-ui,sans-serif}main{height:100vh;display:flex;align-items:center;justify-content:center}svg{width:100%;height:100%}section{padding:1em;text-align:center}body.panel main{height:65vh}button,select{font:inherit;margin:.25em;padding:.45em;border-radius:.4em}button:focus,select:focus{outline:4px solid orange}#iris{fill:#17494e}#mouth,#brows{stroke-linecap:round;stroke-linejoin:round}body[data-mode=speak] #jaw{animation:talk .36s ease-in-out infinite alternate;transform-origin:480px 350px}@keyframes talk{to{transform:scaleY(.36)}} 
+
+header,footer{position:absolute;left:5%;right:5%;font-size:2.3vw}header{top:5%;letter-spacing:.08em}footer{bottom:5%;display:flex;justify-content:space-between}#status{color:#9de7cb}
+#dict-panel{position:fixed;left:8vw;right:8vw;top:10vh;padding:1.6vw;background:#103138;border:3px solid #81e7c9;border-radius:20px;z-index:10}
+#dict-panel label,#dict-panel input{font-size:2.4vw}#dict-panel p{font-size:1.5vw}
+#dict-panel input{display:block;width:100%;box-sizing:border-box;color:#102729;background:#f3fff9;padding:.6em;border:3px solid #2ed3ad}

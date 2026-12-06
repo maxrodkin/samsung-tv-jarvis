@@ -1,0 +1,57 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Джарвис</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08181e;color:#dbfff4;font:18px system-ui,sans-serif}main{height:100vh;display:flex;align-items:center;justify-content:center}svg{width:100%;height:100%}section{padding:1em;text-align:center}body.panel main{height:34vh}button,select{font:inherit;margin:.25em;padding:.45em;border-radius:.4em}button:focus,select:focus{outline:4px solid orange}#iris{fill:#17494e}#mouth,#brows{stroke-linecap:round;stroke-linejoin:round}body[data-mode=speak] #jaw{animation:talk .36s ease-in-out infinite alternate;transform-origin:480px 350px}@keyframes talk{to{transform:scaleY(.36)}} 
+</style><main><svg viewBox="0 0 960 540" role="img" aria-label="Лицо Джарвиса"><defs><radialGradient id="bg"><stop stop-color="#205455"/><stop offset="1" stop-color="#08181e"/></radialGradient></defs><rect width="960" height="540" fill="url(#bg)"/>
+<path d="M242 218 Q246 105 347 92 Q480 68 613 92 Q714 105 718 218 L700 338 Q682 416 540 447 Q480 460 420 447 Q278 416 260 338Z" fill="#103138" stroke="#45837d" stroke-width="3"/>
+<g id="eyes" fill="#c1ffe8"><ellipse cx="376" cy="231" rx="54" ry="30"/><ellipse cx="584" cy="231" rx="54" ry="30"/></g>
+<g id="iris"><circle cx="376" cy="231" r="15"/><circle cx="584" cy="231" r="15"/></g>
+<path id="brows" fill="none" stroke="#81e7c9" stroke-width="12"/><g id="jaw"><path id="mouth" fill="#071f25" stroke="#97efcf" stroke-width="8"/></g></svg></main>
+<section hidden id="panel"><div><button id="play">Аудиотест</button><button id="stop" disabled>Стоп</button>
+<label>Свой аудиофайл <input type="file" accept="audio/*" id="file"></label><p id="audioState" role="status">Звук на телефоне · две фразы с паузой</p></div><label>Ключ команд <input id="key" type="password" autocomplete="off"></label><label>Режим <select id="mode"><option value="listen">Слушаю</option><option value="think">Думаю</option><option value="speak">Говорю</option><option value="idle">Покой</option></select></label>
+<label>Мимика <select id="mood"><option value="calm">Спокойствие</option><option value="smile">Улыбка</option><option value="surprise">Удивление</option></select></label>
+<button id="apply">Показать</button><button id="demo">Тестовый сценарий</button><p id="status" aria-live="polite"></p></section>
+<script>
+'use strict';
+function el(id){return document.getElementById(id)}
+function face(m,e){
+ document.body.dataset.mode=m;document.body.dataset.mood=e;
+ var high=e==='surprise', smile=e==='smile', think=m==='think',listen=m==='listen';
+ var eyes=el('eyes').children;
+ for(var i=0;i<2;i++)eyes[i].setAttribute('ry',high?43:smile?20:listen?35:think&&i===0?17:27);
+ el('iris').setAttribute('transform',think?'translate(18 -8)':listen?'translate(0 -4)':'translate(0 0)');
+ el('brows').setAttribute('d',think?'M322 200 Q370 170 425 189 M535 180 Q585 150 635 170':'M322 182 Q370 157 426 176 M534 176 Q590 157 638 182');
+ el('brows').setAttribute('transform','translate(0 '+(high?-28:listen?-10:0)+')');
+ el('mouth').setAttribute('d',high?'M456 350a24 30 0 1 0 48 0a24 30 0 1 0 -48 0':smile?'M408 335 Q480 408 552 335 Q480 369 408 335Z':m==='speak'?'M434 345 Q480 329 526 345 Q480 399 434 345Z':'M435 350 Q480 356 525 350');
+}
+function req(method,path,data,done){
+ var x=new XMLHttpRequest();x.open(method,path,true);x.timeout=700;
+ x.onload=function(){done(x.status===200?JSON.parse(x.responseText):null)};
+ x.onerror=x.ontimeout=function(){done(null)};
+ if(data)x.setRequestHeader('Authorization','Bearer '+el('key').value.trim());
+ if(data)x.setRequestHeader('Content-Type','application/json');x.send(data?JSON.stringify(data):null);
+}
+var expiry, frozen=false, generation=0;
+function neutral(){face('idle','calm')}
+function poll(){
+ if(frozen)return;var started=performance.now(),gen=generation;
+ req('GET','/state',null,function(s){
+ if(gen!==generation)return;
+ clearTimeout(expiry);var left=s?s.left-(performance.now()-started):0;
+ if(left>0){face(s.mode,s.mood);expiry=setTimeout(neutral,left)}else neutral();
+ setTimeout(function(){if(gen===generation)poll()},100);
+ });
+}
+document.addEventListener('visibilitychange',function(){generation++;frozen=document.hidden;clearTimeout(expiry);neutral();if(!frozen)poll()});
+neutral();poll();
+if(true){
+ document.body.className='panel';el('panel').hidden=false;
+ function send(m,e,cb){req('GET','/state',null,function(s){
+ if(!s)return cb(false);req('POST','/event',{epoch:s.epoch,seq:s.seq+1,mode:m,mood:e,ttl:2000},function(r){cb(!!r)})})}
+ var run=0;function report(ok){el('status').textContent=ok?'Событие принято':'Событие отклонено или мост недоступен'}
+ el('apply').onclick=function(){run++;send(el('mode').value,el('mood').value,report)};
+ el('demo').onclick=function(){var ticket=++run,steps=[['listen','calm'],['think','surprise'],['speak','smile']];
+ function step(i){if(ticket!==run||i===steps.length)return;send(steps[i][0],steps[i][1],function(ok){report(ok);if(ok)setTimeout(function(){step(i+1)},1100)})}step(0)};
+}
+
+(function(){var token=location.hash.slice(1);if(/^[A-Za-z0-9_-]{24}$/.test(token)){el('key').value=token;try{history.replaceState(null,'',location.pathname)}catch(e){}}})();
+</script><script src="/audio.js"></script></html>

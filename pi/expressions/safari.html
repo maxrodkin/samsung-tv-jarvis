@@ -1,0 +1,67 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Jarvis TV · Аудиотест</title>
+<style>body{max-width:32rem;margin:8vh auto;padding:1rem;background:#103138;color:#dbfff4;font:18px system-ui}input,button,audio{box-sizing:border-box;width:100%;padding:.5rem;margin:.5rem 0;font:inherit}audio{padding:0}output{display:block;margin:1rem 0}</style>
+<h1>Аудиотест</h1><p>Две фразы с паузой. Звук воспроизводится на этом устройстве.</p>
+<label>Ключ команд<input type="password" id="key" autocomplete="off"></label>
+<audio id="voice" controls playsinline preload="metadata" src="/demo.wav"></audio>
+<button id="start">Аудиотест</button><button id="stop">Стоп</button>
+<output id="status" role="status">Готово</output><output id="progress"></output>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const player=byId('voice'), field=byId('key'), status=byId('status');
+(function(){
+ const fragment=location.hash.slice(1);
+ if(fragment){history.replaceState(null,'',location.pathname+location.search);
+ if(/^[A-Za-z0-9_-]{24}$/.test(fragment))field.value=fragment}
+})();
+const envelope=[0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 11, 21, 100, 100, 100, 100, 100, 100, 89, 100, 100, 22, 31, 35, 31, 22, 100, 100, 100, 19, 25, 30, 28, 21, 0, 0, 6, 66, 100, 100, 77, 8, 0, 16, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 88, 76, 75, 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 95, 100, 100, 100, 83, 59, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 16, 22, 15, 44, 100, 100, 100, 57, 10, 32, 82, 62, 9, 21, 84, 100, 91, 84, 79, 87, 92, 77, 11, 0, 0, 2, 0, 0, 0, 0, 0, 0];
+let active=null;
+async function post(path,data,key){
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),1300);
+ try{
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+key},body:JSON.stringify(data),signal:abort.signal});
+  if(!r.ok)throw Error(r.status===403?'Проверьте ключ команд':r.status===409?'Сеанс занят или истёк':'Ошибка моста '+r.status);
+  return await r.json();
+ }finally{clearTimeout(timer)}
+}
+async function finish(text){
+ const a=active;
+ if(!a||a.closed)return;
+ a.closed=true;clearTimeout(a.timer);player.pause();status.textContent=text;
+ try{await a.pending;if(a.session)await post('/end',{session:a.session},a.key)}
+ catch(e){status.textContent=text+' · '+e.message}
+ finally{active=null;field.disabled=false;byId('start').disabled=false}
+}
+async function begin(){
+ if(active){if(active.closed)player.pause();return}
+ if(!field.value.trim()){player.pause();status.textContent='Введите ключ команд';return}
+ const a={key:field.value.trim(),seq:0};active=a;field.disabled=true;byId('start').disabled=true;
+ try{
+  status.textContent='Подключение к мосту…';
+  a.pending=post('/begin',{},a.key).then(r=>{a.session=r.session});
+  await a.pending;if(a.closed)return;
+  status.textContent='Воспроизведение';
+  async function tick(){
+   if(a.closed)return;
+   const time=player.currentTime;
+   const level=player.paused||player.seeking||player.readyState<3?0:(envelope[Math.floor(time/.025)]||0);
+   byId('progress').textContent=time.toFixed(2)+' с · раскрытие '+level+'%';
+   try{
+    a.pending=post('/frame',{session:a.session,seq:++a.seq,open:level},a.key);
+    await a.pending;if(!a.closed)a.timer=setTimeout(tick,30);
+   }catch(e){finish(e.message)}
+  }
+  tick();
+ }catch(e){finish(e.message)}
+}
+byId('start').onclick=function(){
+ if(!field.value.trim()){status.textContent='Введите ключ команд';return}
+ player.play().catch(e=>{status.textContent='Ошибка воспроизведения: '+e.message});
+};
+player.addEventListener('play',begin);
+player.addEventListener('pause',()=>finish(player.ended?'Запись закончилась':'Пауза'));
+player.addEventListener('ended',()=>finish('Запись закончилась'));
+player.addEventListener('error',()=>{const text='Ошибка аудиофайла '+(player.error||{}).code;status.textContent=text;finish(text)});
+byId('stop').onclick=()=>{finish('Остановлено');player.pause();player.currentTime=0;byId('progress').textContent='0 с'};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finish('Остановлено')});
+</script></html>

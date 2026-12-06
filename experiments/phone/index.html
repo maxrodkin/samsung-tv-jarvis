@@ -1,0 +1,7 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Джарвис · голос</title><style>body{font:18px system-ui;background:#102f34;color:#d3fff2;max-width:34rem;margin:8vh auto;padding:1rem}button,input{font:inherit;padding:.65em;margin:.35em}button{border-radius:.5em}output{display:block;margin:1em 0}</style>
+<h1>Джарвис · голос</h1><label>Код однократного теста <input id="key" type="password" autocomplete="off"></label>
+<p><button id="stop" disabled>Стоп</button></p>
+<section id="liveBox"><label><input id="consent" type="checkbox">Разрешаю отправить микрофон в OpenAI и оплатить один сеанс API.</label><button id="live">Начать разговор · один платный сеанс до 3 минут</button></section>
+<audio id="speaker" playsinline></audio><output id="status" role="status">Готово</output><label>Раскрытие рта <meter id="level" min="0" max="100" value="0"></meter></label>
+<script src="client.js"></script></html>

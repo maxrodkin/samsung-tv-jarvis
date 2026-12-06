@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="JrvFace201.JarvisTV" version="0.5.6" viewmodes="maximized">
+  <tizen:application id="JrvFace201.JarvisTV" package="JrvFace201" required_version="6.0"/>
+  <content src="index.html"/><name>Jarvis TV</name><icon src="icon.png"/>
+  <access origin="http://__PI_IP__:8766" subdomains="false"/>
+  <access origin="http://__PI_IP__:8770" subdomains="false"/>
+  <access origin="http://__PI_IP__:8771" subdomains="false"/>
+  <access origin="https://__TLS_HOST__:8444" subdomains="false"/>
+  <tizen:content-security-policy>default-src 'self'; script-src 'self'; style-src 'self'; connect-src http://__PI_IP__:8766 http://__PI_IP__:8770 http://__PI_IP__:8771 https://__TLS_HOST__:8444; media-src http://__PI_IP__:8766 http://__PI_IP__:8771 https://__TLS_HOST__:8444; object-src 'none'</tizen:content-security-policy>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/mediacapture"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/microphone"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape" background-support="disable" hwkey-event="enable"/>
+</widget>

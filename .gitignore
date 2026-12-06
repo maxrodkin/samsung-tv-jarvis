@@ -1,0 +1,16 @@
+/build/
+__pycache__/
+*.pyc
+.env*
+*.key
+*.pem
+*.p12
+*.wgt
+*.wav
+client.json
+client_secret*.json
+token.json
+mail-pair
+pair.pin
+native-thread-id
+*.log
