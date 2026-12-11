@@ -5,3 +5,9 @@ header,footer{position:absolute;left:5%;right:5%;font-size:2.3vw}header{top:5%;l
 #dict-panel{position:fixed;left:8vw;right:8vw;top:10vh;padding:1.6vw;background:#103138;border:3px solid #81e7c9;border-radius:20px;z-index:10}
 #dict-panel label,#dict-panel input{font-size:2.4vw}#dict-panel p{font-size:1.5vw}
 #dict-panel input{display:block;width:100%;box-sizing:border-box;color:#102729;background:#f3fff9;padding:.6em;border:3px solid #2ed3ad}
+#offline-face,
+body[data-mode=offline] #eyes,
+body[data-mode=offline] #iris,
+body[data-mode=offline] #brows,
+body[data-mode=offline] #jaw{display:none}
+body[data-mode=offline] #offline-face{display:inline}

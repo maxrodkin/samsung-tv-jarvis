@@ -11,9 +11,9 @@ function face(m,e){
  el('brows').setAttribute('transform','translate(0 '+(high?-28:listen?-10:0)+')');
  el('mouth').setAttribute('d',high?'M456 350a24 30 0 1 0 48 0a24 30 0 1 0 -48 0':smile?'M408 335 Q480 408 552 335 Q480 369 408 335Z':m==='speak'?'M434 345 Q480 329 526 345 Q480 399 434 345Z':'M435 350 L525 350');
 }
-var lan=false, timer, expiry, generation=0;
+var lan=false, timer, expiry, generation=0, failedPolls=0;
 function reset(){
- generation++;clearTimeout(timer);clearTimeout(expiry);face('idle','calm');
+ generation++;failedPolls=0;clearTimeout(timer);clearTimeout(expiry);face('idle','calm');
 }
 function status(text){el('status').textContent=text}
 function demo(){
@@ -33,7 +33,18 @@ function poll(){
   if(stamp!==generation)return;
   var s;try{s=JSON.parse(x.responseText)}catch(e){}
   var ok=x.status===200 && s && typeof s.left==='number' && typeof s.epoch==='string';
-  var left=ok?s.left-(performance.now()-start):0;
+  if(!ok){
+   failedPolls++;
+   if(failedPolls===2){
+    clearTimeout(expiry);
+    face('offline','calm');
+    status('LAN · нет связи');
+   }
+   timer=setTimeout(poll,700);
+   return;
+  }
+  failedPolls=0;
+  var left=s.left-(performance.now()-start);
   clearTimeout(expiry);
   if(left>0){face(s.mode,s.mood);
    if(typeof s.open==='number'){
@@ -42,8 +53,8 @@ function poll(){
    }
    expiry=setTimeout(function(){face('idle','calm')},left)}
   else face('idle','calm');
-  status(ok?'LAN · подключено':'LAN · нет связи, повтор…');
-  timer=setTimeout(poll,ok?45:700);
+  status('LAN · подключено');
+  timer=setTimeout(poll,45);
  };
  x.send();
 }
